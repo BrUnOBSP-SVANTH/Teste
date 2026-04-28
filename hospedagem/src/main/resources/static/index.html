@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maraú Hospeda</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sand:#F5EFE6;--sand2:#EAE0D0;--teal:#0F6E56;--teal-light:#E1F5EE;--teal-mid:#1D9E75;
+  --text:#2C2C2A;--muted:#888780;--white:#fff;--border:#D3D1C7;
+  --coral:#D85A30;--amber:#BA7517;--api:http://localhost:8080/api;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--sand);color:var(--text);font-size:14px}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--teal);padding:0;display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;left:0;height:100vh;z-index:10}
+.logo{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,0.15)}
+.logo-title{font-family:'DM Serif Display',serif;color:#fff;font-size:18px;line-height:1.2}
+.logo-sub{color:rgba(255,255,255,0.6);font-size:11px;margin-top:2px}
+.nav{padding:12px 0;flex:1;overflow-y:auto}
+.nav-section{padding:8px 20px 4px;color:rgba(255,255,255,0.45);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;color:rgba(255,255,255,0.75);font-size:13px;transition:background .15s}
+.nav-item:hover{background:rgba(255,255,255,0.1)}
+.nav-item.active{background:rgba(255,255,255,0.18);color:#fff;font-weight:500}
+.nav-icon{width:16px;height:16px;opacity:.8;flex-shrink:0}
+.main{flex:1;margin-left:220px;min-height:100vh}
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.topbar-title{font-family:'DM Serif Display',serif;font-size:20px;color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;font-weight:500;border:none;transition:all .15s}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal-mid)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover{background:var(--sand)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.content{padding:24px 28px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat-value{font-size:26px;font-weight:500;color:var(--text);margin-top:4px}
+.stat-tag{font-size:11px;color:var(--teal);margin-top:2px}
+.card{background:var(--white);border:1px solid var(--border);border-radius:12px;margin-bottom:16px}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-weight:500;font-size:14px}
+.table{width:100%;border-collapse:collapse}
+.table th{padding:10px 16px;text-align:left;font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border)}
+.table td{padding:12px 16px;border-bottom:1px solid var(--sand);font-size:13px}
+.table tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:#EAF3DE;color:#3B6D11}
+.badge-amber{background:#FAEEDA;color:#854F0B}
+.badge-red{background:#FCEBEB;color:#A32D2D}
+.badge-teal{background:var(--teal-light);color:var(--teal)}
+.badge-gray{background:#F1EFE8;color:#5F5E5A}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+label{font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+input,select,textarea{padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--white);width:100%}
+input:focus,select:focus{outline:none;border-color:var(--teal)}
+.form-footer{padding:16px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:11px;background:var(--teal-light);color:var(--teal)}
+.breadcrumb{font-size:12px;color:var(--muted);margin-bottom:6px}
+.room-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.room-card{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.room-img{background:linear-gradient(135deg,var(--sand2),var(--teal-light));height:80px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.room-body{padding:14px}
+.dash-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:8px;font-size:13px;color:#fff;z-index:100;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.success{background:var(--teal)}
+.toast.error{background:var(--coral)}
+.toast.show{opacity:1}
+.loading{text-align:center;padding:40px;color:var(--muted);font-size:13px}
+.recibo-box{background:var(--white);border:1px solid var(--border);border-radius:12px;max-width:500px;margin:0 auto}
+.recibo-header{background:var(--teal);padding:24px;border-radius:12px 12px 0 0;text-align:center}
+.recibo-body{padding:24px}
+.recibo-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--sand);font-size:13px}
+.recibo-total{display:flex;justify-content:space-between;padding:14px 0 0;font-size:15px;font-weight:500}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--teal-light);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--teal);flex-shrink:0}
+.summary-box{background:var(--sand);border-radius:8px;padding:14px;font-size:13px;margin:0 20px 16px}
+.summary-label{font-weight:500;margin-bottom:10px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.summary-row{display:flex;justify-content:space-between;margin-bottom:6px}
+.summary-total{display:flex;justify-content:space-between;font-weight:500;border-top:1px solid var(--border);padding-top:8px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-title">Maraú Hospeda</div>
+      <div class="logo-sub">Sistema de Hospedagem</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Principal</div>
+      <div class="nav-item active" onclick="navigate('dashboard')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-section">Cadastros</div>
+      <div class="nav-item" onclick="navigate('residencias')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Residências
+      </div>
+      <div class="nav-item" onclick="navigate('quartos')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 20v-8l10-6 10 6v8"/><rect x="8" y="14" width="8" height="6" rx="1"/></svg>
+        Quartos
+      </div>
+      <div class="nav-item" onclick="navigate('clientes')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        Clientes
+      </div>
+      <div class="nav-section">Operações</div>
+      <div class="nav-item" onclick="navigate('alugueis')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Aluguéis
+      </div>
+      <div class="nav-item" onclick="navigate('novoAluguel')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Novo Aluguel
+      </div>
+    </nav>
+  </aside>
+  <div class="main" id="app"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:8080/api';
+
+// ── State ───────────────────────────────────────────────────────────
+let state = {
+  residencias: [], quartos: [], clientes: [], alugueis: [],
+  selectedResidenciaId: null
+};
+
+// ── API helpers ─────────────────────────────────────────────────────
+async function api(path, opts = {}) {
+  try {
+    const res = await fetch(`${API}${path}`, {
+      headers: { 'Content-Type': 'application/json' },
+      ...opts,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error(err || `Erro ${res.status}`);
+    }
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
+  } catch (e) {
+    toast(e.message, 'error');
+    throw e;
+  }
+}
+
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast ${type} show`;
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function initials(name) {
+  return (name || '').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+}
+
+function statusBadge(s) {
+  const map = { LIVRE:'badge-green', OCUPADO:'badge-red', RESERVADO:'badge-amber', MANUTENCAO:'badge-gray',
+                ATIVO:'badge-green', ENCERRADO:'badge-gray', CANCELADO:'badge-red' };
+  return `<span class="badge ${map[s] || 'badge-gray'}">${s}</span>`;
+}
+
+function tipoLabel(tipo) {
+  const map = { INDIVIDUAL:'Individual', DUPLO:'Casal/Duplo', FAMILIA:'Família' };
+  return map[tipo] || tipo;
+}
+
+function money(v) { return `R$ ${(v || 0).toFixed(2).replace('.', ',')}`; }
+
+// ── Navigation ──────────────────────────────────────────────────────
+async function navigate(screen) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const map = { dashboard:0, residencias:1, novaResidencia:1, quartos:2, novoQuarto:2, clientes:3, novoCliente:3, alugueis:4, novoAluguel:5 };
+  const items = document.querySelectorAll('.nav-item');
+  if (items[map[screen]] !== undefined) items[map[screen]].classList.add('active');
+
+  const app = document.getElementById('app');
+  app.innerHTML = '<div class="loading">Carregando...</div>';
+
+  try {
+    switch (screen) {
+      case 'dashboard': await renderDashboard(); break;
+      case 'residencias': await renderResidencias(); break;
+      case 'novaResidencia': renderFormResidencia(); break;
+      case 'quartos': await renderQuartos(); break;
+      case 'novoQuarto': renderFormQuarto(); break;
+      case 'clientes': await renderClientes(); break;
+      case 'novoCliente': renderFormCliente(); break;
+      case 'alugueis': await renderAlugueis(); break;
+      case 'novoAluguel': await renderFormAluguel(); break;
+      default: await renderDashboard();
+    }
+  } catch (e) {
+    app.innerHTML = `<div class="content"><div class="card" style="padding:40px;text-align:center">
+      <p style="color:var(--coral);margin-bottom:8px">Erro ao carregar</p>
+      <p style="color:var(--muted);font-size:13px">${e.message}</p>
+      <p style="color:var(--muted);font-size:12px;margin-top:12px">Verifique se o servidor Spring Boot está rodando em localhost:8080</p>
+    </div></div>`;
+  }
+}
+
+// ── Dashboard ───────────────────────────────────────────────────────
+async function renderDashboard() {
+  const [residencias, clientes, alugueis] = await Promise.all([
+    api('/residencias'), api('/clientes'), api('/alugueis')
+  ]);
+  state.residencias = residencias;
+  state.clientes = clientes;
+  state.alugueis = alugueis;
+
+  const ativos = alugueis.filter(a => a.status === 'ATIVO');
+  const receita = alugueis.filter(a => a.status !== 'CANCELADO').reduce((s, a) => s + (a.valorFinal || 0), 0);
+
+  document.getElementById('app').innerHTML = `
+    <div class="topbar">
+      <div><div class="breadcrumb">Início</div><div class="topbar-title">Dashboard</div></div>
+      <button class="btn btn-primary" onclick="navigate('novoAluguel')">+ Novo Aluguel</button>
+    </div>
+    <div class="content">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Residências</div><div class="stat-value">${residencias.length}</div><div class="stat-tag">cadastradas</div></div>
+        <div class="stat-card"><div class="stat-label">Clientes</div><div class="stat-value">${clientes.length}</div><div class="stat-tag">cadastrados</div></div>
+        <div class="stat-card"><div class="stat-label">Aluguéis Ativos</div><div class="stat-value">${ativos.length}</div><div class="stat-tag">em andamento</div></div>
+        <div class="stat-card"><div class="stat-label">Receita Total</div><div class="stat-value">${money(receita)}</div><div class="stat-tag">em aluguéis</div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Aluguéis Recentes</span><button class="btn btn-outline btn-sm" onclick="navigate('alugueis')">Ver todos</button></div>
+          <table class="table">
+            <thead><tr><th>Cliente</th><th>Quarto</th><th>Diárias</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody>${alugueis.slice(-5).reverse().map(a => `
+              <tr>
+                <td>${a.cliente?.nome || '–'}</td>
+                <td>${a.quarto?.identificacao || '–'}</td>
+                <td>${a.quantidadeDiarias || '–'}</td>
+                <td>${money(a.valorFinal)}</td>
+                <td>${statusBadge(a.status)}</td>
+              </tr>`).join('')}
+              ${alugueis.length === 0 ? '<tr><td colspan="5" style="text-align:center;color:var(--muted)">Nenhum aluguel registrado</td></tr>' : ''}
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Residências</span></div>
+          <div style="padding:12px 20px">${residencias.map(r => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--sand)">
+              <div><strong style="font-size:13px">${r.endereco}, ${r.numero}</strong><br><span style="font-size:12px;color:var(--muted)">${r.bairro}</span></div>
+              <span class="badge badge-teal">${(r.quartos || []).length} quartos</span>
+            </div>`).join('')}
+            ${residencias.length === 0 ? '<p style="text-align:center;color:var(--muted);padding:20px 0;font-size:13px">Nenhuma residência cadastrada</p>' : ''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── Residências ─────────────────────────────────────────────────────
+async function renderResidencias() {
+  state.residencias = await api('/residencias');
+  document.getElementById('app').innerHTML = `
+    <div class="topbar">
+      <div><div class="breadcrumb">Cadastros</div><div class="topbar-title">Residências</div></div>
+      <button class="btn btn-primary" onclick="navigate('novaResidencia')">+ Nova Residência</button>
+    </div>
+    <div class="content"><div class="card">
+      <div class="card-header"><span class="card-title">Residências Cadastradas</span></div>
+      <table class="table">
+        <thead><tr><th>Endereço</th><th>Bairro</th><th>CEP</th><th>Telefone</th><th>Email</th><th>Quartos</th><th>Ações</th></tr></thead>
+        <tbody>${state.residencias.map(r => `
+          <tr>
+            <td><strong>${r.endereco}, ${r.numero}</strong></td>
+            <td>${r.bairro}</td><td>${r.cep}</td><td>${r.telefone}</td><td>${r.email}</td>
+            <td><span class="badge badge-teal">${(r.quartos||[]).length}</span></td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="state.selectedResidenciaId=${r.id};navigate('quartos')">Quartos</button>
+              <button class="btn btn-outline btn-sm" onclick="deleteResidencia(${r.id})" style="color:var(--coral)">Excluir</button>
+            </td>
+          </tr>`).join('')}
+          ${state.residencias.length === 0 ? '<tr><td colspan="7" style="text-align:center;color:var(--muted)">Nenhuma residência cadastrada</td></tr>' : ''}
+        </tbody>
+      </table>
+    </div></div>`;
+}
+
+async function deleteResidencia(id) {
+  if (!confirm('Excluir esta residência?')) return;
+  await api(`/residencias/${id}`, { method: 'DELETE' });
+  toast('Residência excluída');
+  navigate('residencias');
+}
+
+function renderFormResidencia() {
+  document.getElementById('app').innerHTML = `
+    <div class="topbar"><div><div class="breadcrumb">Residências › Nova</div><div class="topbar-title">Cadastrar Residência</div></div></div>
+    <div class="content"><div class="card">
+      <div class="card-header"><span class="card-title">Dados da Residência</span></div>
+      <div class="form-grid">
+        <div class="form-group full"><label>Endereço</label><input id="f-endereco" placeholder="Ex: Rua das Praias"></div>
+        <div class="form-group"><label>Número</label><input id="f-numero" placeholder="Ex: 12"></div>
+        <div class="form-group"><label>Bairro</label><input id="f-bairro" placeholder="Ex: Centro"></div>
+        <div class="form-group"><label>CEP</label><input id="f-cep" placeholder="45520-000"></div>
+        <div class="form-group"><label>Telefone</label><input id="f-telefone" placeholder="(73) 9 0000-0000"></div>
+        <div class="form-group full"><label>Email</label><input id="f-email" type="email" placeholder="contato@email.com"></div>
+      </div>
+      <div class="form-footer">
+        <button class="btn btn-outline" onclick="navigate('residencias')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarResidencia()">Salvar Residência</button>
+      </div>
+    </div></div>`;
+}
+
+async function salvarResidencia() {
+  const body = {
+    endereco: document.getElementById('f-endereco').value,
+    numero: document.getElementById('f-numero').value,
+    bairro: document.getElementById('f-bairro').value,
+    cep: document.getElementById('f-cep').value,
+    telefone: document.getElementById('f-telefone').value,
+    email: document.getElementById('f-email').value
+  };
+  if (!body.endereco || !body.numero || !body.bairro) return toast('Preencha os campos obrigatórios', 'error');
+  await api('/residencias', { method: 'POST', body });
+  toast('Residência cadastrada!');
+  navigate('residencias');
+}
+
+// ── Quartos ─────────────────────────────────────────────────────────
+async function renderQuartos() {
+  state.residencias = await api('/residencias');
+  if (!state.selectedResidenciaId && state.residencias.length > 0) {
+    state.selectedResidenciaId = state.residencias[0].id;
+  }
+  const quartos = state.selectedResidenciaId
+    ? await api(`/quartos/residencia/${state.selectedResidenciaId}`)
+    : [];
+
+  document.getElementById('app').innerHTML = `
+    <div class="topbar">
+      <div><div class="breadcrumb">Cadastros</div><div class="topbar-title">Quartos</div></div>
+      <button class="btn btn-primary" onclick="navigate('novoQuarto')">+ Novo Quarto</button>
+    </div>
+    <div class="content">
+      <div style="margin-bottom:14px">
+        <select id="sel-res" style="width:280px" onchange="state.selectedResidenciaId=Number(this.value);renderQuartos()">
+          ${state.residencias.map(r => `<option value="${r.id}" ${r.id===state.selectedResidenciaId?'selected':''}>${r.endereco}, ${r.numero} – ${r.bairro}</option>`).join('')}
+        </select>
+      </div>
+      <div class="room-grid">${quartos.map(q => `
+        <div class="room-card">
+          <div class="room-img">${q.tipo==='FAMILIA'?'🏠':q.tipo==='DUPLO'?'💑':'🛏'}</div>
+          <div class="room-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong style="font-size:14px">${q.identificacao}</strong>
+              ${statusBadge(q.status)}
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Tipo: ${tipoLabel(q.tipo)}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+              ${q.possuiAr ? '<span class="pill">❄ Ar</span>' : ''}
+              ${q.possuiHidro ? '<span class="pill">🛁 Hidro</span>' : ''}
+            </div>
+            <div style="font-size:13px;font-weight:500;color:var(--teal)">${money(q.valorBase)} / diária base</div>
+            <div style="margin-top:8px">
+              <button class="btn btn-outline btn-sm" onclick="deleteQuarto(${q.id})" style="color:var(--coral)">Excluir</button>
+            </div>
+          </div>
+        </div>`).join('')}
+        ${quartos.length === 0 ? '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">Nenhum quarto nesta residência</div>' : ''}
+      </div>
+    </div>`;
+}
+
+async function deleteQuarto(id) {
+  if (!confirm('Excluir este quarto?')) return;
+  await api(`/quartos/${id}`, { method: 'DELETE' });
+  toast('Quarto excluído');
+  renderQuartos();
+}
+
+function renderFormQuarto() {
+  document.getElementById('app').innerHTML = `
+    <div class="topbar"><div><div class="breadcrumb">Quartos › Novo</div><div class="topbar-title">Cadastrar Quarto</div></div></div>
+    <div class="content"><div class="card" style="max-width:680px">
+      <div class="card-header"><span class="card-title">Dados do Quarto</span></div>
+      <div class="form-grid">
+        <div class="form-group full"><label>Residência</label>
+          <select id="q-residencia">${state.residencias.map(r => `<option value="${r.id}" ${r.id===state.selectedResidenciaId?'selected':''}>${r.endereco}, ${r.numero}</option>`).join('')}</select>
+        </div>
+        <div class="form-group"><label>Identificação</label><input id="q-ident" placeholder="Ex: Quarto 01"></div>
+        <div class="form-group"><label>Tipo</label>
+          <select id="q-tipo" onchange="toggleQuartoFields()"><option value="INDIVIDUAL">Individual</option><option value="DUPLO">Duplo (Casal)</option><option value="FAMILIA">Família</option></select>
+        </div>
+        <div class="form-group"><label>Valor Base (R$)</label><input id="q-valorBase" type="number" step="0.01" placeholder="120.00"></div>
+        <div class="form-group"><label>Possui Ar?</label><select id="q-ar"><option value="false">Não</option><option value="true">Sim</option></select></div>
+        <div class="form-group"><label>Adicional Ar (R$)</label><input id="q-adicAr" type="number" step="0.01" value="0"></div>
+        <div class="form-group"><label>Possui Hidro?</label><select id="q-hidro"><option value="false">Não</option><option value="true">Sim</option></select></div>
+        <div class="form-group"><label>Adicional Hidro (R$)</label><input id="q-adicHidro" type="number" step="0.01" value="0"></div>
+      </div>
+      <!-- Individual fields -->
+      <div id="fields-individual" class="form-grid" style="padding-top:0">
+        <div class="form-group"><label>Qtd Camas Solteiro</label><input id="q-qtdCamas" type="number" min="1" value="1"></div>
+        <div class="form-group"><label>Adicional por Cama Extra (R$)</label><input id="q-adicCama" type="number" step="0.01" value="0"></div>
+      </div>
+      <!-- Duplo fields -->
+      <div id="fields-duplo" class="form-grid" style="display:none;padding-top:0">
+        <div class="form-group"><label>Tipo de Cama</label>
+          <select id="q-tipoCama"><option value="CASAL_COMUM">Casal Comum</option><option value="QUEEN">Queen</option><option value="KING">King</option></select>
+        </div>
+        <div class="form-group"><label>Adicional Conforto (R$)</label><input id="q-adicConforto" type="number" step="0.01" value="0"></div>
+        <div class="form-group"><label>Taxa Berço (R$)</label><input id="q-taxaBerco" type="number" step="0.01" value="0"></div>
+      </div>
+      <!-- Familia fields -->
+      <div id="fields-familia" class="form-grid" style="display:none;padding-top:0">
+        <div class="form-group"><label>Camas Solteiro</label><input id="q-camaSolt" type="number" min="0" value="0"></div>
+        <div class="form-group"><label>Camas Casal</label><input id="q-camaCasal" type="number" min="0" value="0"></div>
+        <div class="form-group"><label>Camas Queen/King</label><input id="q-camaQK" type="number" min="0" value="0"></div>
+        <div class="form-group"><label>Qtd Ambientes</label><input id="q-ambientes" type="number" min="1" value="1"></div>
+        <div class="form-group"><label>% por Hóspede</label><input id="q-percHosp" type="number" step="0.01" value="0.10"></div>
+      </div>
+      <div class="form-footer">
+        <button class="btn btn-outline" onclick="navigate('quartos')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarQuarto()">Salvar Quarto</button>
+      </div>
+    </div></div>`;
+}
+
+function toggleQuartoFields() {
+  const tipo = document.getElementById('q-tipo').value;
+  document.getElementById('fields-individual').style.display = tipo === 'INDIVIDUAL' ? 'grid' : 'none';
+  document.getElementById('fields-duplo').style.display = tipo === 'DUPLO' ? 'grid' : 'none';
+  document.getElementById('fields-familia').style.display = tipo === 'FAMILIA' ? 'grid' : 'none';
+}
+
+async function salvarQuarto() {
+  const tipo = document.getElementById('q-tipo').value;
+  const body = {
+    residenciaId: Number(document.getElementById('q-residencia').value),
+    tipo,
+    identificacao: document.getElementById('q-ident').value,
+    valorBase: Number(document.getElementById('q-valorBase').value),
+    possuiAr: document.getElementById('q-ar').value === 'true',
+    possuiHidro: document.getElementById('q-hidro').value === 'true',
+    adicionalAr: Number(document.getElementById('q-adicAr').value),
+    adicionalHidro: Number(document.getElementById('q-adicHidro').value)
+  };
+  if (tipo === 'INDIVIDUAL') {
+    body.quantidadeCamas = Number(document.getElementById('q-qtdCamas').value);
+    body.adicionalPorCama = Number(document.getElementById('q-adicCama').value);
+  } else if (tipo === 'DUPLO') {
+    body.tipoCama = document.getElementById('q-tipoCama').value;
+    body.adicionalConforto = Number(document.getElementById('q-adicConforto').value);
+    body.taxaBerco = Number(document.getElementById('q-taxaBerco').value);
+  } else {
+    body.camasSolteiro = Number(document.getElementById('q-camaSolt').value);
+    body.camasCasal = Number(document.getElementById('q-camaCasal').value);
+    body.camasQueenKing = Number(document.getElementById('q-camaQK').value);
+    body.quantidadeAmbientes = Number(document.getElementById('q-ambientes').value);
+    body.percentualPorHospede = Number(document.getElementById('q-percHosp').value);
+  }
+  if (!body.identificacao || !body.valorBase) return toast('Preencha identificação e valor base', 'error');
+  await api('/quartos', { method: 'POST', body });
+  toast('Quarto cadastrado!');
+  state.selectedResidenciaId = body.residenciaId;
+  navigate('quartos');
+}
+
+// ── Clientes ────────────────────────────────────────────────────────
+async function renderClientes() {
+  state.clientes = await api('/clientes');
+  document.getElementById('app').innerHTML = `
+    <div class="topbar">
+      <div><div class="breadcrumb">Cadastros</div><div class="topbar-title">Clientes</div></div>
+      <button class="btn btn-primary" onclick="navigate('novoCliente')">+ Novo Cliente</button>
+    </div>
+    <div class="content"><div class="card">
+      <div class="card-header"><span class="card-title">Clientes Cadastrados</span></div>
+      <table class="table">
+        <thead><tr><th>Nome</th><th>CPF</th><th>Telefone</th><th>Email</th><th>Ações</th></tr></thead>
+        <tbody>${state.clientes.map(c => `
+          <tr>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar">${initials(c.nome)}</div>${c.nome}</div></td>
+            <td>${c.cpf}</td><td>${c.telefone || '–'}</td><td>${c.email || '–'}</td>
+            <td><button class="btn btn-outline btn-sm" onclick="deleteCliente(${c.id})" style="color:var(--coral)">Excluir</button></td>
+          </tr>`).join('')}
+          ${state.clientes.length === 0 ? '<tr><td colspan="5" style="text-align:center;color:var(--muted)">Nenhum cliente cadastrado</td></tr>' : ''}
+        </tbody>
+      </table>
+    </div></div>`;
+}
+
+async function deleteCliente(id) {
+  if (!confirm('Excluir este cliente?')) return;
+  await api(`/clientes/${id}`, { method: 'DELETE' });
+  toast('Cliente excluído');
+  renderClientes();
+}
+
+function renderFormCliente() {
+  document.getElementById('app').innerHTML = `
+    <div class="topbar"><div><div class="breadcrumb">Clientes › Novo</div><div class="topbar-title">Cadastrar Cliente</div></div></div>
+    <div class="content"><div class="card" style="max-width:600px">
+      <div class="card-header"><span class="card-title">Dados do Cliente</span></div>
+      <div class="form-grid">
+        <div class="form-group full"><label>Nome Completo</label><input id="c-nome" placeholder="Ex: Ana Silva"></div>
+        <div class="form-group"><label>CPF</label><input id="c-cpf" placeholder="123.456.789-00"></div>
+        <div class="form-group"><label>Telefone</label><input id="c-telefone" placeholder="(11) 9 0000-0000"></div>
+        <div class="form-group full"><label>Email</label><input id="c-email" type="email" placeholder="cliente@email.com"></div>
+        <div class="form-group full"><label>Endereço</label><input id="c-endereco" placeholder="Rua, Número, Cidade – UF"></div>
+      </div>
+      <div class="form-footer">
+        <button class="btn btn-outline" onclick="navigate('clientes')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarCliente()">Salvar Cliente</button>
+      </div>
+    </div></div>`;
+}
+
+async function salvarCliente() {
+  const body = {
+    nome: document.getElementById('c-nome').value,
+    cpf: document.getElementById('c-cpf').value,
+    telefone: document.getElementById('c-telefone').value,
+    email: document.getElementById('c-email').value,
+    endereco: document.getElementById('c-endereco').value
+  };
+  if (!body.nome || !body.cpf) return toast('Nome e CPF são obrigatórios', 'error');
+  await api('/clientes', { method: 'POST', body });
+  toast('Cliente cadastrado!');
+  navigate('clientes');
+}
+
+// ── Aluguéis ────────────────────────────────────────────────────────
+async function renderAlugueis() {
+  state.alugueis = await api('/alugueis');
+  document.getElementById('app').innerHTML = `
+    <div class="topbar">
+      <div><div class="breadcrumb">Operações</div><div class="topbar-title">Aluguéis & Reservas</div></div>
+      <button class="btn btn-primary" onclick="navigate('novoAluguel')">+ Novo Aluguel</button>
+    </div>
+    <div class="content"><div class="card">
+      <table class="table">
+        <thead><tr><th>Cliente</th><th>Quarto</th><th>Entrada</th><th>Saída</th><th>Diárias</th><th>Total</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody>${state.alugueis.map(a => {
+          const entrada = a.dataEntrada ? new Date(a.dataEntrada).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '–';
+          const saida = a.dataSaida ? new Date(a.dataSaida).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '–';
+          let actions = '';
+          if (a.status === 'RESERVADO') actions = `<button class="btn btn-outline btn-sm" onclick="confirmarAluguel(${a.id})">Confirmar</button> <button class="btn btn-outline btn-sm" style="color:var(--coral)" onclick="cancelarAluguel(${a.id})">Cancelar</button>`;
+          else if (a.status === 'ATIVO') actions = `<button class="btn btn-outline btn-sm" onclick="encerrarAluguel(${a.id})">Encerrar</button>`;
+          actions += ` <button class="btn btn-outline btn-sm" onclick="verRecibo(${a.id})">Recibo</button>`;
+          return `<tr>
+            <td>${a.cliente?.nome || '–'}</td>
+            <td>${a.quarto?.identificacao || '–'}</td>
+            <td>${entrada}</td><td>${saida}</td>
+            <td>${a.quantidadeDiarias || '–'}</td>
+            <td>${money(a.valorFinal)}</td>
+            <td>${statusBadge(a.status)}</td>
+            <td>${actions}</td>
+          </tr>`;
+        }).join('')}
+        ${state.alugueis.length === 0 ? '<tr><td colspan="8" style="text-align:center;color:var(--muted)">Nenhum aluguel registrado</td></tr>' : ''}
+        </tbody>
+      </table>
+    </div></div>`;
+}
+
+async function confirmarAluguel(id) { await api(`/alugueis/${id}/confirmar`, { method: 'PATCH' }); toast('Aluguel confirmado!'); renderAlugueis(); }
+async function encerrarAluguel(id) { await api(`/alugueis/${id}/encerrar`, { method: 'PATCH' }); toast('Aluguel encerrado!'); renderAlugueis(); }
+async function cancelarAluguel(id) { if (!confirm('Cancelar este aluguel?')) return; await api(`/alugueis/${id}/cancelar`, { method: 'PATCH' }); toast('Aluguel cancelado'); renderAlugueis(); }
+
+async function verRecibo(id) {
+  const aluguel = await api(`/alugueis/${id}`);
+  const a = aluguel;
+  const entrada = a.dataEntrada ? new Date(a.dataEntrada).toLocaleString('pt-BR') : '–';
+  const saida = a.dataSaida ? new Date(a.dataSaida).toLocaleString('pt-BR') : '–';
+
+  document.getElementById('app').innerHTML = `
+    <div class="topbar">
+      <div><div class="breadcrumb">Operações › Recibo</div><div class="topbar-title">Recibo de Aluguel</div></div>
+      <button class="btn btn-outline" onclick="window.print()">Imprimir</button>
+    </div>
+    <div class="content">
+      <div class="recibo-box">
+        <div class="recibo-header">
+          <div style="font-family:'DM Serif Display',serif;font-size:20px;color:#fff;margin-bottom:4px">Maraú Hospeda</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.7)">Recibo de Hospedagem</div>
+        </div>
+        <div class="recibo-body">
+          <div style="margin-bottom:16px">
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Dados do Hóspede</div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar" style="width:40px;height:40px;font-size:13px">${initials(a.cliente?.nome)}</div>
+              <div><strong>${a.cliente?.nome || '–'}</strong><br><span style="font-size:12px;color:var(--muted)">CPF: ${a.cliente?.cpf || '–'}</span></div>
+            </div>
+          </div>
+          <div style="margin-bottom:16px">
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Hospedagem</div>
+            <div class="recibo-row"><span style="color:var(--muted)">Quarto</span><span>${a.quarto?.identificacao || '–'} – ${tipoLabel(a.quarto?.tipo)}</span></div>
+            <div class="recibo-row"><span style="color:var(--muted)">Residência</span><span>${a.residencia?.endereco || '–'}, ${a.residencia?.numero || ''}</span></div>
+          </div>
+          <div style="margin-bottom:16px">
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Período</div>
+            <div class="recibo-row"><span style="color:var(--muted)">Data e horário de entrada</span><span>${entrada}</span></div>
+            <div class="recibo-row"><span style="color:var(--muted)">Data e horário de saída</span><span>${saida}</span></div>
+            <div class="recibo-row"><span style="color:var(--muted)">Número de diárias</span><span><strong>${a.quantidadeDiarias} diárias</strong></span></div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Valores</div>
+            <div class="recibo-row"><span style="color:var(--muted)">Valor da diária</span><span>${money(a.valorDiaria)}</span></div>
+            <div class="recibo-total"><span>Total à pagar</span><span style="color:var(--teal);font-size:20px">${money(a.valorFinal)}</span></div>
+          </div>
+          <div style="margin-top:20px;padding-top:16px;border-top:1px dashed var(--border);text-align:center">
+            <div style="font-size:10px;color:var(--border)">Status: ${a.status}</div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:16px"><button class="btn btn-outline" onclick="navigate('alugueis')">← Voltar aos Aluguéis</button></div>
+    </div>`;
+}
+
+// ── Novo Aluguel ────────────────────────────────────────────────────
+async function renderFormAluguel() {
+  const [residencias, clientes] = await Promise.all([api('/residencias'), api('/clientes')]);
+  state.residencias = residencias;
+  state.clientes = clientes;
+
+  const firstResId = residencias.length > 0 ? residencias[0].id : null;
+
+  document.getElementById('app').innerHTML = `
+    <div class="topbar"><div><div class="breadcrumb">Operações › Novo</div><div class="topbar-title">Formulário de Aluguel</div></div></div>
+    <div class="content"><div class="card" style="max-width:680px">
+      <div class="card-header"><span class="card-title">Dados do Aluguel</span></div>
+      <div class="form-grid">
+        <div class="form-group full"><label>Cliente</label>
+          <select id="a-cliente"><option value="">Selecione...</option>${clientes.map(c => `<option value="${c.id}">${c.nome} – ${c.cpf}</option>`).join('')}</select>
+        </div>
+        <div class="form-group full"><label>Residência</label>
+          <select id="a-residencia" onchange="loadQuartosAluguel()">
+            <option value="">Selecione...</option>
+            ${residencias.map(r => `<option value="${r.id}">${r.endereco}, ${r.numero} – ${r.bairro}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group full"><label>Quarto</label>
+          <select id="a-quarto"><option value="">Selecione a residência primeiro</option></select>
+        </div>
+        <div class="form-group"><label>Data/Hora Entrada</label><input id="a-entrada" type="datetime-local"></div>
+        <div class="form-group"><label>Data/Hora Saída</label><input id="a-saida" type="datetime-local"></div>
+        <div class="form-group"><label>Nº Hóspedes</label><input id="a-hospedes" type="number" min="1" value="1"></div>
+        <div class="form-group"><label>Solicitar Berço? (Duplo)</label><select id="a-berco"><option value="false">Não</option><option value="true">Sim</option></select></div>
+      </div>
+      <div class="form-footer">
+        <button class="btn btn-outline" onclick="navigate('alugueis')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarAluguel()">Confirmar Aluguel</button>
+      </div>
+    </div></div>`;
+}
+
+async function loadQuartosAluguel() {
+  const resId = document.getElementById('a-residencia').value;
+  const sel = document.getElementById('a-quarto');
+  if (!resId) { sel.innerHTML = '<option value="">Selecione a residência primeiro</option>'; return; }
+  const quartos = await api(`/quartos/residencia/${resId}/disponiveis`);
+  sel.innerHTML = `<option value="">Selecione...</option>` +
+    quartos.map(q => `<option value="${q.id}">${q.identificacao} – ${tipoLabel(q.tipo)} – ${money(q.valorBase)}/diária</option>`).join('');
+}
+
+async function salvarAluguel() {
+  const body = {
+    clienteId: Number(document.getElementById('a-cliente').value),
+    residenciaId: Number(document.getElementById('a-residencia').value),
+    quartoId: Number(document.getElementById('a-quarto').value),
+    dataEntrada: document.getElementById('a-entrada').value,
+    dataSaida: document.getElementById('a-saida').value,
+    numHospedes: Number(document.getElementById('a-hospedes').value),
+    solicitarBerco: document.getElementById('a-berco').value === 'true'
+  };
+  if (!body.clienteId || !body.quartoId || !body.dataEntrada || !body.dataSaida) {
+    return toast('Preencha todos os campos obrigatórios', 'error');
+  }
+  const aluguel = await api('/alugueis', { method: 'POST', body });
+  toast(`Aluguel criado! ${aluguel.quantidadeDiarias} diárias – Total: ${money(aluguel.valorFinal)}`);
+  verRecibo(aluguel.id);
+}
+
+// ── Init ────────────────────────────────────────────────────────────
+navigate('dashboard');
+</script>
+</body>
+</html>
